@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NVIDIA sources added to AOSP's common-android16-6.12 kernel workspace. -->
+<manifest>
+  <remote name="upstream" fetch="https://github.com/LineageOS" />
+  <project path="vendor/nvidia/kernel" name="android_kernel_nvidia_kernel" remote="upstream" revision="23386fcdd84c3a7bd474a4019c80b515572a7956" upstream="lineage-23.2_6.12" />
+  <project path="vendor/nvidia/lineage-oot" name="android_kernel_nvidia_lineage-oot" remote="upstream" revision="8bb7c1889e1b5454769fefb40fa81db180df6ca9" upstream="lineage-23.2" />
+  <project path="vendor/nvidia/tegra" name="android_kernel_nvidia_tegra-build" remote="upstream" revision="a0d261b823a7d4dc2c767f710d3f9df1987ff1a0" upstream="lineage-23.2" />
+  <project path="vendor/nvidia/tegra/dts/t18x/lineage" name="android_hardware_nvidia_t18x_lineage" remote="upstream" revision="0e77f74e0daa71735497dcf808e642201c697bfa" upstream="lineage-23.2" />
+  <project path="vendor/nvidia/tegra/dts/t19x/lineage" name="android_hardware_nvidia_t19x_lineage" remote="upstream" revision="9782e7f8f06b1ebee1cb6c7ae05966ee4683ee74" upstream="lineage-23.2" />
+  <project path="vendor/nvidia/tegra/dts/t21x/lineage" name="android_hardware_nvidia_t21x_lineage" remote="upstream" revision="51305c4777a681136d20e55c21ed4bf683acdd7e" upstream="lineage-23.2" />
+  <project path="vendor/nvidia/tegra/dts/t21x/nx" name="android_hardware_nvidia_t21x_nx" remote="upstream" revision="cf8fb6ef5cd259a8b18048e5a5a0df77d3c48d9b" upstream="lineage-23.2" />
+</manifest>

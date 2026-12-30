@@ -1,0 +1,48 @@
+From 8b9fa1cbb62b8adab0de042dee8149fc5651a041 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 01:00:47 +0000
+Subject: [PATCH] Use AOSP power HAL; detect Shield model without the Lineage
+ init hook
+
+---
+ init/init_tegra_vendor.cpp | 10 ++++++++++
+ tegra.mk                   |  2 +-
+ 2 files changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/init/init_tegra_vendor.cpp b/init/init_tegra_vendor.cpp
+index 200d539..b9c2290 100644
+--- a/init/init_tegra_vendor.cpp
++++ b/init/init_tegra_vendor.cpp
+@@ -17,6 +17,16 @@ bool tegra_init::detect_model_override()
+ void tegra_init::detect_model_devicetree()
+ {
+     std::string hardware = property_get("ro.hardware");
++    std::string sku = property_get("ro.boot.hardware.sku");
++
++    // AOSP init has no vendor hook to set ro.lineage.tegraid, and mdarcy
++    // shares ro.hardware with darcy, so match the SKU first.
++    for (auto & device : tegra_devices) {
++        if (!device.name.compare(sku)) {
++            chosen_device = &device;
++            return;
++        }
++    }
+ 
+     for (auto & device : tegra_devices) {
+         if (!device.name.compare(hardware)) {
+diff --git a/tegra.mk b/tegra.mk
+index f8c21a4..fff56bd 100644
+--- a/tegra.mk
++++ b/tegra.mk
+@@ -20,7 +20,7 @@ TARGET_AUDIO_HAL              ?= baylibre
+ TARGET_GRAPHICS               ?= mesa
+ TARGET_GRAPHICS_ALLOCATOR_HAL ?= minigbm
+ TARGET_LIGHT_HAL              ?= none
+-TARGET_POWER_HAL              ?= perfmgr-lineage
++TARGET_POWER_HAL              ?= default-aidl
+ TARGET_THERMAL_HAL            ?= linaro-libpm
+ TARGET_TV_HDMI_CEC_HAL        ?= baylibre
+ 
+-- 
+2.43.0
+

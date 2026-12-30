@@ -1,0 +1,69 @@
+From 8469a2df80aad45191ebc6e88fa0d5ce49fbc382 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 01:00:47 +0000
+Subject: [PATCH] Allow a device-supplied boot image makefile and XZ ramdisks
+
+---
+ core/Makefile | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/core/Makefile b/core/Makefile
+index 47ecbd9..7f43650 100644
+--- a/core/Makefile
++++ b/core/Makefile
+@@ -1106,6 +1106,10 @@ ifeq ($(BOARD_RAMDISK_USE_LZ4),true)
+ COMPRESSION_COMMAND_DEPS := $(LZ4)
+ COMPRESSION_COMMAND := $(LZ4) -l -12 --favor-decSpeed
+ RAMDISK_EXT := .lz4
++else ifeq ($(BOARD_RAMDISK_USE_XZ),true)
++COMPRESSION_COMMAND_DEPS := $(XZ)
++COMPRESSION_COMMAND := $(XZ) -f -c --check=crc32 --lzma2=dict=32MiB
++RAMDISK_EXT := .xz
+ else
+ COMPRESSION_COMMAND_DEPS := $(GZIP)
+ COMPRESSION_COMMAND := $(GZIP)
+@@ -1354,6 +1358,8 @@ endif # BUILDING_VENDOR_BOOT_IMAGE == "" && BOARD_USES_GENERIC_KERNEL_IMAGE != t
+ ifdef BUILDING_BOOT_IMAGE
+ INSTALLED_BOOTIMAGE_TARGET := $(BUILT_BOOTIMAGE_TARGET)
+ 
++ifndef BOARD_CUSTOM_BOOTIMG_MK
++
+ ifeq ($(TARGET_BOOTIMAGE_USE_EXT2),true)
+ $(error TARGET_BOOTIMAGE_USE_EXT2 is not supported anymore)
+ endif # TARGET_BOOTIMAGE_USE_EXT2
+@@ -1405,6 +1411,7 @@ bootimage-nodeps: $(MKBOOTIMG)
+ 	$(foreach b,$(INSTALLED_BOOTIMAGE_TARGET),$(call build_boot_novboot,$(b)))
+ 
+ endif # BOARD_AVB_ENABLE
++endif # BOARD_CUSTOM_BOOTIMG_MK not defined
+ endif # BUILDING_BOOT_IMAGE
+ 
+ else # TARGET_NO_KERNEL == "true"
+@@ -2840,9 +2847,13 @@ $(call declare-container-license-deps,$(INSTALLED_BOOTIMAGE_TARGET),$(recoveryim
+ UNMOUNTED_NOTICE_VENDOR_DEPS+= $(INSTALLED_BOOTIMAGE_TARGET)
+ endif # BOARD_USES_RECOVERY_AS_BOOT
+ 
++ifndef BOARD_CUSTOM_BOOTIMG_MK
+ $(INSTALLED_RECOVERYIMAGE_TARGET): $(recoveryimage-deps)
+ 	$(call build-recoveryimage-target, $@, \
+ 	  $(if $(filter true, $(BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE)),, $(recovery_kernel)))
++else
++INTERNAL_RECOVERYIMAGE_ARGS += --kernel $(recovery_kernel)
++endif # BOARD_CUSTOM_BOOTIMG_MK
+ 
+ ifdef RECOVERY_RESOURCE_ZIP
+ $(RECOVERY_RESOURCE_ZIP): $(INSTALLED_RECOVERYIMAGE_TARGET) | $(ZIPTIME)
+@@ -2881,6 +2892,10 @@ endif
+ recovery_intermediates := $(call intermediates-dir-for,PACKAGING,recovery)
+ $(eval $(call write-partition-file-list,$(recovery_intermediates)/file_list.txt,$(TARGET_RECOVERY_OUT),$(INTERNAL_RECOVERYIMAGE_FILES)))
+ 
++ifdef BOARD_CUSTOM_BOOTIMG_MK
++include $(BOARD_CUSTOM_BOOTIMG_MK)
++endif
++
+ 
+ # -----------------------------------------------------------------
+ # Build debug ramdisk and debug boot image.
+-- 
+2.43.0
+

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Device, hardware and kernel sources. Pinned; fetched unmodified from upstream. -->
+<manifest>
+  <remote name="upstream" fetch="https://github.com/LineageOS" />
+  <project path="device/mainline/common" name="android_device_mainline_common" remote="upstream" revision="5c5fd330f4cc0d7214eca65032b03c252b008f82" upstream="lineage-23.2" />
+  <project path="device/nvidia/foster" name="android_device_nvidia_foster" remote="upstream" revision="aa1bf701c00a4febfd64a91ddc82b4a5af600b53" upstream="lineage-23.2" />
+  <project path="device/nvidia/sepolicy" name="android_device_nvidia_sepolicy" remote="upstream" revision="59c47d770d18fd4c7839f5cbf49e8a03c129aea0" upstream="lineage-23.2" />
+  <project path="device/nvidia/shield-common" name="android_device_nvidia_shield-common" remote="upstream" revision="3b5f044bf4647644700a85b845c17b1a885821f5" upstream="lineage-23.2" />
+  <project path="device/nvidia/t210-common" name="android_device_nvidia_t210-common" remote="upstream" revision="c2c9cd3f3c3971af110a2a4d2cd7878b74fdec6d" upstream="lineage-23.2" />
+  <project path="device/nvidia/tegra-common" name="android_device_nvidia_tegra-common" remote="upstream" revision="38177fe731b6145a2c1c89eb1a983dc4a8037c7d" upstream="lineage-23.2" />
+  <project path="external/drm_hwcomposer-upstream" name="android_external_drm_hwcomposer-upstream" remote="upstream" revision="8976786556df09c42b4ad41dd93969c6792f324d" upstream="lineage-23.2" />
+  <project path="external/libdisplay-info-upstream" name="android_external_libdisplay-info-upstream" remote="upstream" revision="d24cede4ffdeb8a130d5923a04a315aa02a1de79" upstream="lineage-23.2" />
+  <project path="external/linux-firmware-mainline" name="android_external_linux-firmware-mainline" remote="upstream" revision="ef88d24dfc10e30826789b82fca417d6f913ee2a" upstream="lineage-23.2" />
+  <project path="external/mesa" name="android_external_mesa" remote="upstream" revision="5a6bb76986d2d111599baf18e1dcd20b5ffd02c4" upstream="lineage-23.2" />
+  <project path="external/minigbm-upstream" name="android_external_minigbm-upstream" remote="upstream" revision="51b97430ef97474b386bc958d67e5171a86d0d76" upstream="lineage-23.2" />
+  <project path="hardware/baylibre/audio" name="android_hardware_baylibre_audio" remote="upstream" revision="8964b1c6882e86bed1c0cbc8496c647cae440c72" upstream="lineage-23.2" />
+  <project path="hardware/baylibre/hdmi" name="android_hardware_baylibre_hdmi" remote="upstream" revision="77844e6778161d22a310d07ceab1d1f80d0a3b58" upstream="lineage-23.2" />
+  <project path="hardware/linaro/libpm" name="android_hardware_linaro_libpm" remote="upstream" revision="d062161c81d3d2b61b27425c2e39c728eab7f9f0" upstream="lineage-23.2" />
+  <project path="hardware/mainline/common" name="android_hardware_mainline_common" remote="upstream" revision="6939f596fe349e0531de191eb344c90a03662d26" upstream="lineage-23.2" />
+  <project path="hardware/nvidia/light" name="android_hardware_nvidia_light" remote="upstream" revision="73ac97bcbbd51cbb7c4363f3943ce27089df7190" upstream="lineage-23.2" />
+  <project path="hardware/nvidia/t210/arm-trusted-firmware" name="android_hardware_nvidia_arm-trusted-firmware" remote="upstream" revision="77044452ed9dafac6f011077337f74c94f32023b" upstream="lineage-23.2-t210" />
+  <project path="hardware/nvidia/u-boot" name="android_hardware_nvidia_u-boot" remote="upstream" revision="0b3cd412eadc0c7ec321eb410d8701fa19854839" upstream="lineage-23.2" />
+  <project path="prebuilts/gcc/linux-x86/aarch64/aarch64-linux-gnu-9.3" name="android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-gnu-9.3" remote="upstream" revision="67a3f5ce26f4e0488ec957da8603ce278f6b4bcd" upstream="lineage-23.2" />
+  <project path="prebuilts/mesa-build-dep" name="android_prebuilts_mesa-build-dep" remote="upstream" revision="1121f16432d25f08db3844588f12e1e2eaf8f42d" upstream="lineage-23.2" />
+</manifest>
