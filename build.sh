@@ -7,12 +7,21 @@ here="$(cd "$(dirname "$0")" && pwd)"
 top="${1:-$HOME/android/aosp-shield}"; kdir="${2:-$HOME/android/aosp-shield-kernel}"
 missing=()
 for c in repo git git-lfs brotli 7z simg2img tar ar zstd wget identify convert unlz4 \
-         patchelf llvm-objdump fdtput xxd file python python3; do
+         llvm-objdump fdtput xxd file python python3; do
     command -v "$c" >/dev/null || missing+=("$c")
 done
 [ ${#missing[@]} -eq 0 ] || { echo "Missing commands: ${missing[*]}" >&2; exit 1; }
-[ "$(patchelf --version)" = "patchelf 0.18.0" ] || { echo "The extract scripts need patchelf 0.18.0" >&2; exit 1; }
 mkdir -p "$top" && cd "$top"
+# The extract scripts need exactly patchelf 0.18.0; they look for it here first.
+pe=prebuilts/extract-tools/linux-x86/bin/patchelf-0_18
+if [ ! -x "$pe" ]; then
+    tmp="$(mktemp -d)"
+    wget -qO "$tmp/patchelf.tar.gz" https://github.com/NixOS/patchelf/releases/download/0.18.0/patchelf-0.18.0-x86_64.tar.gz
+    echo "ce84f2447fb7a8679e58bc54a20dc2b01b37b5802e12c57eece772a6f14bf3f0  $tmp/patchelf.tar.gz" | sha256sum -c --quiet
+    tar -xzf "$tmp/patchelf.tar.gz" -C "$tmp" ./bin/patchelf
+    install -D -m755 "$tmp/bin/patchelf" "$pe"
+    rm -rf "$tmp"
+fi
 [ -d .repo ] || repo init -u https://android.googlesource.com/platform/manifest -b refs/tags/android-16.0.0_r4 --depth=1 --git-lfs
 mkdir -p .repo/local_manifests && cp "$here/local_manifests/shield.xml" .repo/local_manifests/
 repo sync -c -j4 --no-tags
