@@ -9,7 +9,8 @@ while IFS= read -r d; do
         if git -C "$top/$proj" apply --reverse --check "$p" >/dev/null 2>&1; then
             echo "already applied: $proj $(basename "$p")"
         else
-            git -C "$top/$proj" apply --index "$p" && echo "applied: $proj $(basename "$p")"
+            git -C "$top/$proj" apply "$p"
+            echo "applied: $proj $(basename "$p")"
         fi
     done
 done < <(find "$dir" -name '*.patch' -printf '%h\n' | LC_ALL=C sort -u)
