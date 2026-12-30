@@ -24,8 +24,9 @@ The Tegra device trees, kernel, Mesa and HALs in `local_manifests/` are fetched 
 pinned. They are the porting source; they are not the Lineage platform.
 
 ## Open
-- NVIDIA vendor files: the extract scripts need Lineage's extract-utils, so `build.sh` copies
-  `vendor/nvidia` from an existing tree instead (read only).
+- NVIDIA vendor files: `build.sh` runs the Tegra trees' own extract scripts, with
+  `tools/sdat2img.py` in place of Lineage's extract-utils. The full download and extraction
+  has not been run.
 - Some blobs may need Lineage compat libraries (for example `libprotobuf-cpp-lite-3.9.1-vendorcompat`).
 - Other AOSP projects that Lineage patches may also be needed. Only a build will show this.
 - SELinux, `hardware/*` HALs and Mesa have not been built against AOSP.
