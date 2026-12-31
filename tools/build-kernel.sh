@@ -12,5 +12,6 @@ repo sync -c -j4 --no-tags
 tools/bazel run --//vendor/nvidia/tegra:kernel_version=6.12 //vendor/nvidia/tegra:tegra_dist -- --destdir="$kdir/dist"
 out="$top/device/nvidia/foster-kernel"
 mkdir -p "$out"
-cp "$kdir"/dist/Image.gz "$kdir"/dist/*.dtb "$kdir"/dist/*.ko "$out/"
+cp "$kdir"/dist/Image.gz "$kdir"/dist/*.dtb "$kdir"/dist/*.ko \
+    "$kdir"/dist/system_dlkm.modules.load "$out/"
 echo "Kernel, DTBs and modules copied to $out"

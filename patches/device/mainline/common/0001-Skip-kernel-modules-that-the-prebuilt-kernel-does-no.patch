@@ -1,0 +1,38 @@
+From 46a215f78d949015987fa9ea9c7a3c1435bf2c91 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 11:48:47 +0000
+Subject: [PATCH] Skip kernel modules that the prebuilt kernel does not provide
+
+---
+ optional/prebuilt_kernel/board.mk | 15 +++++++++++++--
+ 1 file changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/optional/prebuilt_kernel/board.mk b/optional/prebuilt_kernel/board.mk
+index d6375a1..c28f478 100644
+--- a/optional/prebuilt_kernel/board.mk
++++ b/optional/prebuilt_kernel/board.mk
+@@ -20,8 +20,19 @@ endif # TARGET_KERNEL_MIXED_MODE
+ BOARD_VENDOR_KERNEL_MODULES := $(filter-out $(BOARD_SYSTEM_KERNEL_MODULES),$(wildcard $(MODDIR)/*.ko))
+ 
+ # Only select modules gets copied to boot/vendor_boot and recovery, set per device
+-BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(addprefix $(MODDIR)/,$(BOOT_KERNEL_MODULES))
+-BOARD_RECOVERY_KERNEL_MODULES       := $(addprefix $(MODDIR)/,$(RECOVERY_KERNEL_MODULES))
++BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(wildcard $(addprefix $(MODDIR)/,$(BOOT_KERNEL_MODULES)))
++BOARD_RECOVERY_KERNEL_MODULES       := $(wildcard $(addprefix $(MODDIR)/,$(RECOVERY_KERNEL_MODULES)))
++
++# Device lists can name modules this kernel does not build. Leave them out of the
++# load lists too, so that init is not asked for a module that is not there.
++_built_modules := $(basename $(notdir $(wildcard $(MODDIR)/*.ko)))
++_missing_modules := $(sort $(filter-out $(_built_modules),$(basename $(BOOT_KERNEL_MODULES) $(RECOVERY_KERNEL_MODULES)) $(BOARD_VENDOR_KERNEL_MODULES_LOAD)))
++ifneq ($(_missing_modules),)
++$(warning Kernel modules listed by the device but not built: $(_missing_modules))
++endif
++BOARD_VENDOR_KERNEL_MODULES_LOAD := $(filter $(_built_modules),$(BOARD_VENDOR_KERNEL_MODULES_LOAD))
++BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(filter $(_built_modules),$(BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD))
++BOARD_RECOVERY_KERNEL_MODULES_LOAD := $(filter $(_built_modules),$(BOARD_RECOVERY_KERNEL_MODULES_LOAD))
+ 
+ ifneq ($(TARGET_KERNEL_MIXED_MODE),true)
+ # In order to allow GKI modules to load properly, we need to retain the module
+-- 
+2.43.0
+
