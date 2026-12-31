@@ -1,0 +1,24 @@
+From a46f485cbc9a297bf933f868300dfc30f6124858 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 08:00:49 +0000
+Subject: [PATCH] Allow Mesa's Android.mk
+
+---
+ ui/build/androidmk_denylist.go | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/ui/build/androidmk_denylist.go b/ui/build/androidmk_denylist.go
+index 3cccfca..7fda0f2 100644
+--- a/ui/build/androidmk_denylist.go
++++ b/ui/build/androidmk_denylist.go
+@@ -61,6 +61,7 @@ var androidmk_denylist []string = []string{
+ 
+ var androidmk_allowlist []string = []string{
+ 	"bootable/deprecated-ota/updater/Android.mk",
++	"external/mesa/android/Android.mk",
+ }
+ 
+ func getAllLines(ctx Context, filename string) []string {
+-- 
+2.43.0
+
