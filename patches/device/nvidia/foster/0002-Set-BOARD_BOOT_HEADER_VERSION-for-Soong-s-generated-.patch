@@ -1,0 +1,25 @@
+From ce72e3c23f8aa4f9617420b22df6dc9b7f5ab694 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 08:23:56 +0000
+Subject: [PATCH] Set BOARD_BOOT_HEADER_VERSION for Soong's generated boot
+ image
+
+---
+ BoardConfig.mk | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index 3bca8fc..cf05f6a 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -34,6 +34,7 @@ TARGET_OTA_ASSERT_DEVICE := foster,darcy,jetson,loki,mdarcy,nx
+ BOARD_CUSTOM_BOOTIMG    := true
+ BOARD_CUSTOM_BOOTIMG_MK := device/nvidia/foster/mkbootimg.mk
+ BOARD_MKBOOTIMG_ARGS    := --header_version 1
++BOARD_BOOT_HEADER_VERSION := 1
+ BOARD_RAMDISK_USE_XZ    := true
+ 
+ # Bootloader versions
+-- 
+2.43.0
+
