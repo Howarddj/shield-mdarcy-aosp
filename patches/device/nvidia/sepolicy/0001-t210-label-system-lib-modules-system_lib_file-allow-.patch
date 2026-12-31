@@ -1,0 +1,41 @@
+From ad70427d9860b70cc10981e64bbee707f18aa510 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 18:28:00 +0000
+Subject: [PATCH] t210: label /system/lib/modules system_lib_file, allow
+ loading from it
+
+---
+ t210/private/system_dlkm.te | 3 +++
+ t210/vendor/dlkm_loader.te  | 3 +++
+ t210/vendor/file_contexts   | 1 -
+ 3 files changed, 6 insertions(+), 1 deletion(-)
+ create mode 100644 t210/private/system_dlkm.te
+ create mode 100644 t210/vendor/dlkm_loader.te
+
+diff --git a/t210/private/system_dlkm.te b/t210/private/system_dlkm.te
+new file mode 100644
+index 0000000..a85aa51
+--- /dev/null
++++ b/t210/private/system_dlkm.te
+@@ -0,0 +1,3 @@
++# GKI modules live in /system/lib/modules (no system_dlkm partition), labelled
++# system_lib_file like the rest of /system/lib.
++allow modprobe system_lib_file:system module_load;
+diff --git a/t210/vendor/dlkm_loader.te b/t210/vendor/dlkm_loader.te
+new file mode 100644
+index 0000000..a6d4f42
+--- /dev/null
++++ b/t210/vendor/dlkm_loader.te
+@@ -0,0 +1,3 @@
++# lkm_loader.sh loads modules from /system/lib/modules
++allow dlkm_loader system_lib_file:dir r_dir_perms;
++allow dlkm_loader system_lib_file:system module_load;
+diff --git a/t210/vendor/file_contexts b/t210/vendor/file_contexts
+index 5dd348c..e69de29 100644
+--- a/t210/vendor/file_contexts
++++ b/t210/vendor/file_contexts
+@@ -1 +0,0 @@
+-/system/lib/modules(/.*)?	u:object_r:system_dlkm_file:s0
+-- 
+2.43.0
+
