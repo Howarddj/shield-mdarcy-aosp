@@ -1,0 +1,115 @@
+From d040dc2b828ca3f16972c835e665c26ef1173698 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 20:36:01 +0000
+Subject: [PATCH] thermal: implement android.hardware.thermal AIDL V3
+
+---
+ hal/thermal/src/Android.bp                    |  2 +-
+ hal/thermal/src/Thermal.cpp                   | 39 +++++++++++++++++++
+ hal/thermal/src/Thermal.h                     |  6 +++
+ ...ardware.thermal-service.linaro-generic.xml |  2 +-
+ 4 files changed, 47 insertions(+), 2 deletions(-)
+
+diff --git a/hal/thermal/src/Android.bp b/hal/thermal/src/Android.bp
+index c2569d9..ed0d287 100644
+--- a/hal/thermal/src/Android.bp
++++ b/hal/thermal/src/Android.bp
+@@ -43,7 +43,7 @@ cc_binary {
+         "libutils",
+ 	"libjsoncpp",
+ 	"libbinder_ndk",
+-	"android.hardware.thermal-V1-ndk",
++	"android.hardware.thermal-V3-ndk",
+     ],
+ 
+     header_libs: [
+diff --git a/hal/thermal/src/Thermal.cpp b/hal/thermal/src/Thermal.cpp
+index 93ef41d..6b34874 100644
+--- a/hal/thermal/src/Thermal.cpp
++++ b/hal/thermal/src/Thermal.cpp
+@@ -239,6 +239,45 @@ ndk::ScopedAStatus Thermal::unregisterThermalChangedCallback(const std::shared_p
+ 	return ndk::ScopedAStatus::ok();
+ }
+ 
++/*
++ * Cooling device callbacks are kept but never called: this HAL does not
++ * track cooling device state.
++ */
++ndk::ScopedAStatus Thermal::registerCoolingDeviceChangedCallbackWithType(const std::shared_ptr<ICoolingDeviceChangedCallback>& in_callback, CoolingType)
++{
++	std::lock_guard<std::mutex> cbLock(m_callback_mutex);
++
++	if (in_callback == nullptr)
++		return ndk::ScopedAStatus::fromExceptionCodeWithMessage(EX_ILLEGAL_ARGUMENT, "Invalid nullptr callback");
++
++	for (auto &c : m_cdev_callbacks)
++		if (interfacesEqual(c, in_callback))
++			return ndk::ScopedAStatus::fromExceptionCodeWithMessage(EX_ILLEGAL_ARGUMENT, "Callback already registered");
++
++	m_cdev_callbacks.push_back(in_callback);
++
++	return ndk::ScopedAStatus::ok();
++}
++
++ndk::ScopedAStatus Thermal::unregisterCoolingDeviceChangedCallback(const std::shared_ptr<ICoolingDeviceChangedCallback>& in_callback)
++{
++	std::lock_guard<std::mutex> cbLock(m_callback_mutex);
++
++	for (auto it = m_cdev_callbacks.begin(); it != m_cdev_callbacks.end(); ++it) {
++		if (interfacesEqual(*it, in_callback)) {
++			m_cdev_callbacks.erase(it);
++			return ndk::ScopedAStatus::ok();
++		}
++	}
++
++	return ndk::ScopedAStatus::fromExceptionCodeWithMessage(EX_ILLEGAL_ARGUMENT, "Callback wasn't registered");
++}
++
++ndk::ScopedAStatus Thermal::forecastSkinTemperature(int32_t, float*)
++{
++	return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++}
++
+ /**
+  * Notify all subscribers about a trip point crossed the way up or
+  * down from the kernel.
+diff --git a/hal/thermal/src/Thermal.h b/hal/thermal/src/Thermal.h
+index 3bbfd32..eda87ac 100644
+--- a/hal/thermal/src/Thermal.h
++++ b/hal/thermal/src/Thermal.h
+@@ -56,6 +56,11 @@ class Thermal : public LibThermal, public BnThermal {
+ 	ndk::ScopedAStatus registerThermalChangedCallbackWithType(const std::shared_ptr<IThermalChangedCallback>& in_callback, TemperatureType in_type) override;
+ 	ndk::ScopedAStatus unregisterThermalChangedCallback(const std::shared_ptr<IThermalChangedCallback>& in_callback) override;
+ 
++	// Methods added by android.hardware.thermal V2 and V3.
++	ndk::ScopedAStatus registerCoolingDeviceChangedCallbackWithType(const std::shared_ptr<ICoolingDeviceChangedCallback>& in_callback, CoolingType in_type) override;
++	ndk::ScopedAStatus unregisterCoolingDeviceChangedCallback(const std::shared_ptr<ICoolingDeviceChangedCallback>& in_callback) override;
++	ndk::ScopedAStatus forecastSkinTemperature(int32_t in_forecastSeconds, float* _aidl_return) override;
++
+ 	int handleThermalEvents(void);
+ 
+ 	Thermal(Looper *);
+@@ -88,6 +93,7 @@ private:
+ 
+ 	std::mutex m_callback_mutex;
+ 	std::vector<ThermalCallbackSetting> m_callbacks;
++	std::vector<std::shared_ptr<ICoolingDeviceChangedCallback>> m_cdev_callbacks;
+ };
+ 
+ }  // namespace linaro_generic
+diff --git a/hal/thermal/src/android.hardware.thermal-service.linaro-generic.xml b/hal/thermal/src/android.hardware.thermal-service.linaro-generic.xml
+index f13e928..4f08fd9 100644
+--- a/hal/thermal/src/android.hardware.thermal-service.linaro-generic.xml
++++ b/hal/thermal/src/android.hardware.thermal-service.linaro-generic.xml
+@@ -2,7 +2,7 @@
+ <manifest version="1.0" type="device">
+     <hal format="aidl">
+         <name>android.hardware.thermal</name>
+-        <version>1</version>
++        <version>3</version>
+         <interface>
+             <name>IThermal</name>
+             <instance>default</instance>
+-- 
+2.43.0
+
