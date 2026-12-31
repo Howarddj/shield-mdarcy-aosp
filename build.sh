@@ -29,7 +29,9 @@ SKIP=kernel "$here/tools/apply-patches.sh" "$top" "$here/patches"
 if [ ! -f vendor/nvidia/.extracted ]; then
     # the extract scripts look for the converter at this path
     install -D -m755 "$here/tools/sdat2img.py" tools/extract-utils/sdat2img.py
-    ./device/nvidia/foster/extract-files.sh
+    # unpacked firmware is far too big for a RAM-backed /tmp
+    mkdir -p tmp
+    TMPDIR="$PWD/tmp" ./device/nvidia/foster/extract-files.sh
     touch vendor/nvidia/.extracted
 fi
 "$here/tools/build-kernel.sh" "$kdir" "$top"
