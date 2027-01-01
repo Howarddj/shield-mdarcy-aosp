@@ -34,7 +34,12 @@ pinned. They are the porting source; they are not the Lineage platform.
 - Shield apps and overlays in shield-common are untested.
 - Hardware video codec, HDR and upscaler work is not carried over yet.
 
-## KernelSU
-KernelSU v3.3.2 is built into the kernel (`patches/kernel/vendor/nvidia/kernel/0003-*`). Run `build.sh`
-again to pick it up. Install and test steps are in `KERNELSU.md` in Shield-mdarcy-a16.
-The kernel image compiles with it outside Kleaf; not yet built with `build.sh` or tried on a Shield.
+## Branches
+| Branch | What it builds |
+|---|---|
+| `main` | standard, unrooted |
+| `ksu` | KernelSU built into the kernel, with the TV manager app in the ROM (see `KERNELSU.md` there) |
+
+Both use the same source folders: `git switch ksu` (or `main`), then run `./build.sh` again.
+Output goes to the same `out/` folder, so copy the images elsewhere before switching.
+Shared changes go on `main` and are merged into `ksu`.

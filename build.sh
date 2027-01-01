@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# AOSP (android-16.0.0_r4) Android TV for Shield TV Pro 2019. EXPERIMENTAL: never compiled.
+# AOSP (android-16.0.0_r4) Android TV for Shield TV Pro 2019. EXPERIMENTAL: never booted.
+# This script serves both branches: "ksu" adds ksu-manager/ and the KernelSU patches.
 # Usage: ./build.sh [android-dir] [kernel-dir]
 # NVIDIA's firmware files are downloaded from NVIDIA and extracted on the first run.
 set -euo pipefail
@@ -11,6 +12,15 @@ for c in repo git git-lfs brotli 7z simg2img tar ar zstd wget identify convert u
     command -v "$c" >/dev/null || missing+=("$c")
 done
 [ ${#missing[@]} -eq 0 ] || { echo "Missing commands: ${missing[*]}" >&2; exit 1; }
+# KernelSU branch: build the TV manager first, so the kernel can trust its key.
+conf="${SHIELD_KSU_CONFIG:-$HOME/.config/shield-ksu}"
+if [ -d "$here/ksu-manager" ] && { [ ! -f "$conf/manager.apk" ] || [ ! -f "$conf/manager.mk" ]; }; then
+    src="${KSU_SRC:-$(dirname "$(realpath -m "$kdir")")/ksu-tv}"
+    # full clone: the manager's version number comes from history
+    [ -d "$src/.git" ] || git clone -b tv https://github.com/Howarddj/KernelSU.git "$src"
+    git -C "$src" checkout -q 66ebde1957abade5e879e0a3935b275fa7cb0631
+    SHIELD_KSU_CONFIG="$conf" "$src/build-manager.sh"
+fi
 mkdir -p "$top" && cd "$top"
 # The extract scripts need exactly patchelf 0.18.0; they look for it here first.
 pe=prebuilts/extract-tools/linux-x86/bin/patchelf-0_18
@@ -34,8 +44,18 @@ if [ ! -f vendor/nvidia/.extracted ]; then
     TMPDIR="$PWD/tmp" ./device/nvidia/foster/extract-files.sh
     touch vendor/nvidia/.extracted
 fi
-"$here/tools/build-kernel.sh" "$kdir" "$top"
+KSU_MANAGER_MK="$conf/manager.mk" "$here/tools/build-kernel.sh" "$kdir" "$top"
+rm -rf vendor/shield-ksu
+if [ -d "$here/ksu-manager" ]; then
+    mkdir -p vendor/shield-ksu
+    cp "$here"/ksu-manager/{product.mk,install.sh,shield-ksu.rc} vendor/shield-ksu/
+    cp "$conf/manager.apk" vendor/shield-ksu/manager.bin
+fi
 set +u
 source build/envsetup.sh
 lunch full_foster-bp4a-userdebug
+# a standard build must not inherit the manager from an earlier ksu build
+if [ ! -d "$here/ksu-manager" ] && [ -d out/target/product/foster/system/product/etc/shield-ksu ]; then
+    m installclean
+fi
 m
