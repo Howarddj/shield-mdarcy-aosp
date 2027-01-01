@@ -3,7 +3,7 @@
 Android TV for the Shield TV Pro 2019 (mdarcy) on plain AOSP android-16.0.0_r4, without
 LineageOS's platform (vendor/lineage, hardware/lineage, or its patched AOSP projects).
 
-**Status: the kernel builds (31 Dec 2026). The Android build does not finish yet; nothing has booted.**
+**Status: the kernel builds (31 Dec 2026). The Android build completes (1 Jan 2027); nothing has been flashed or booted.**
 
 ## TV targets on Android 16 (checked in the android-16.0.0_r4 source)
 - `device/google/atv` has `aosp_tv_arm64`, `aosp_tv_x86`, `gsi_tv_arm`, `gsi_tv_arm64` and two SDK targets.
