@@ -33,3 +33,8 @@ pinned. They are the porting source; they are not the Lineage platform.
 - SELinux, `hardware/*` HALs and Mesa have not been built against AOSP.
 - Shield apps and overlays in shield-common are untested.
 - Hardware video codec, HDR and upscaler work is not carried over yet.
+
+## KernelSU
+KernelSU v3.3.2 is built into the kernel (`patches/kernel/vendor/nvidia/kernel/0003-*`). Run `build.sh`
+again to pick it up. Install and test steps are in `KERNELSU.md` in Shield-mdarcy-a16.
+The kernel image compiles with it outside Kleaf; not yet built with `build.sh` or tried on a Shield.
